@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   // language switch
-  const langBtn = document.getElementById('lang-switch');
   const enEls = document.querySelectorAll('.lang.en');
   const arEls = document.querySelectorAll('.lang.ar');
   function setLang(lang){
@@ -33,9 +32,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       arEls.forEach(e=>e.style.display='none');
       enEls.forEach(e=>{e.style.display='inline'; e.dir='';});
       localStorage.setItem('lang','en');
-    }
-    if(langBtn){
-      langBtn.textContent = lang==='ar' ? 'EN/ع' : 'ع/EN';
     }
     // translate inputs, textareas and select options that carry data attributes
     document.querySelectorAll('[data-en][data-ar]').forEach(el=>{
@@ -68,13 +64,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       document.title = titles[page][lang];
     }
   }
-  if(langBtn){
-    langBtn.addEventListener('click',()=>{
-      const newLang = localStorage.getItem('lang')==='ar'?'en':'ar';
-      setLang(newLang);
-    });
-  }
-  const saved = localStorage.getItem('lang')||'en';
+  const saved = localStorage.getItem('lang') || (navigator.language.startsWith('ar') ? 'ar' : 'en');
   setLang(saved);
 
   // highlight active link
@@ -102,5 +92,23 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(serviceInput){
       serviceInput.value = svc;
     }
+  }
+
+  // map for contact page
+  if (document.getElementById('map')) {
+    fetch('https://api.ipgeolocation.io/ipgeo?apiKey=4c34c238b2684944b4fecf3afc0ef679')
+      .then(response => response.json())
+      .then(data => {
+        const lat = parseFloat(data.latitude);
+        const lng = parseFloat(data.longitude);
+        const map = L.map('map').setView([lat, lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        L.marker([lat, lng]).addTo(map)
+          .bindPopup('Your Location')
+          .openPopup();
+      })
+      .catch(error => console.error('Error fetching location:', error));
   }
 });
